@@ -17,10 +17,14 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+app.use(cors({ origin: env.clientUrl }));
 app.use(express.json());
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerFile));
+
+app.get("/", (_req, res) => {
+  res.status(200).json({ message: "Job Tracker is running" });
+});
 
 app.use("/api", authRoutes);
 app.use("/api", applicationRoutes);
@@ -30,12 +34,7 @@ let server: Server;
 
 const PORT = env.port;
 
-app.get("/", (_req, res) => {
-  res.status(200).json({ message: "Job Tracker is running" });
-});
-
 app.use(errorHandler); // must be last: catches errors thrown by any route above
-
 
 const startServer = async () => {
   await connectDb();

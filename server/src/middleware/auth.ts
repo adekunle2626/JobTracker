@@ -2,6 +2,7 @@ import { HydratedDocument } from "mongoose";
 import User, { IUser } from "../models/User";
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { env } from "../config/env";
 
 declare global {
   namespace Express {
@@ -28,13 +29,17 @@ export const requireAuth = async (
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const secret = process.env["JWT_SECRET"];
+    const accessTokenSecret = env.accessTokenSecret;
 
-    if (!secret) {
-      return res.status(500).json({ message: "JWT SECRET not provided." });
+    // invalid token provided
+    let payload: { userId: string };
+    try {
+      payload = jwt.verify(token, accessTokenSecret) as {
+        userId: string;
+      };
+    } catch (error) {
+      return res.status(401).json({ message: "Invalid or expired token" });
     }
-
-    const payload = jwt.verify(token, secret) as { userId: string };
     const user = await User.findById(payload.userId);
     if (!user) {
       return res.status(401).json({ message: "Unauthorized" });
@@ -43,6 +48,8 @@ export const requireAuth = async (
     req.user = user;
     next();
   } catch (error) {
-    return res.status(401).json({ message: "Invalid or expired token" });
+    return res.status(500).json({
+      message: "Access token secret not properly configured.",
+    });
   }
 };

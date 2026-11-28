@@ -1,12 +1,16 @@
 # Dependencies
 node_modules/
 
+# Build output
+dist/
+.dist/
+
 # Environment variables
 .env
 .env.*
 
-# Build output
-dist/
+# Allow example environment files
+!.env.example
 
 # Logs
 *.log

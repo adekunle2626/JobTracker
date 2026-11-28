@@ -26,12 +26,19 @@ export const register = async (req: Request, res: Response) => {
     password: hashPassword,
   });
 
-  const token = jwt.sign({ userId: user._id }, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn as jwt.SignOptions["expiresIn"],
+  // access token
+  const accessToken = jwt.sign({ userId: user._id }, env.accessTokenSecret, {
+    expiresIn: env.accessTokenExpiresIn as jwt.SignOptions["expiresIn"],
+  });
+
+  // refresh token
+  const refreshToken = jwt.sign({ userId: user._id }, env.refreshTokenSecret, {
+    expiresIn: env.refreshTokenExpiresIn as jwt.SignOptions["expiresIn"],
   });
 
   return res.status(201).json({
-    token,
+    accessToken,
+    refreshToken,
     user: {
       id: String(user._id),
       name: user.name,
@@ -42,7 +49,10 @@ export const register = async (req: Request, res: Response) => {
 };
 
 export const login = async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body as {
+    email: string;
+    password: string;
+  };
 
   const normalizedEmail = email.trim().toLowerCase();
   const aUser = await User.findOne({ email: normalizedEmail });
@@ -56,12 +66,22 @@ export const login = async (req: Request, res: Response) => {
     return res.status(401).json({ message: "Invalid credentials" });
   }
 
-  const token = jwt.sign({ userId: aUser._id }, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn as jwt.SignOptions["expiresIn"],
+  const accessToken = jwt.sign({ userId: aUser._id }, env.accessTokenSecret, {
+    expiresIn: env.accessTokenExpiresIn as jwt.SignOptions["expiresIn"],
+  });
+
+  const refreshToken = jwt.sign({ userId: aUser._id }, env.refreshTokenSecret, {
+    expiresIn: env.refreshTokenExpiresIn as jwt.SignOptions["expiresIn"],
   });
 
   return res.status(200).json({
-    token,
-    user: { id: String(aUser._id), name: aUser.name, email: aUser.email },
+    accessToken,
+    refreshToken,
+    user: {
+      id: String(aUser._id),
+      name: aUser.name,
+      email: aUser.email,
+      role: aUser.role,
+    },
   });
 };

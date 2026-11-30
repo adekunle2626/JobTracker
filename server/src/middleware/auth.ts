@@ -41,8 +41,16 @@ export const requireAuth = async (
       return res.status(401).json({ message: "Invalid or expired token" });
     }
     const user = await User.findById(payload.userId);
+
     if (!user) {
       return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    // check if user has been deactivated
+    if (!user.isActive) {
+      return res
+        .status(403)
+        .json({ message: "Your account has been deactivated" });
     }
 
     req.user = user;

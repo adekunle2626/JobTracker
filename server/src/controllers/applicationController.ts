@@ -191,7 +191,7 @@ export const deleteApplication = async (req: Request, res: Response) => {
 
   const application = await Application.findOne(filter);
 
-  // if not found, or not yours
+  // if not found
   if (!application) {
     return res.status(404).json({
       success: false,

@@ -4,10 +4,12 @@ import api from "../services/api";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { Link } from "react-router-dom";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const { user, login } = useAuth();
   console.log(user);
 
@@ -27,6 +29,7 @@ const LoginPage = () => {
       navigate("/dashboard");
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        setError(error.response?.data?.message || "Login Failed.");
         console.log(error.response?.data);
       }
     }
@@ -67,6 +70,7 @@ const LoginPage = () => {
             placeholder="Enter your password"
           />
         </div>
+        {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
 
         <button
           type="submit"
@@ -74,6 +78,12 @@ const LoginPage = () => {
         >
           Login
         </button>
+
+        <Link to="/register">
+          <p className="mt-5 text-center text-sm text-gray-600">
+            Don't have an account?
+          </p>
+        </Link>
       </form>
     </div>
   );

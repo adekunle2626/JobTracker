@@ -19,7 +19,7 @@ const router = Router();
 router.use(requireAuth);
 
 router.post(
-  "/applications",
+  "/applications/create",
   validate(createApplicationSchema),
   /* #swagger.tags = ['Applications'] */
   /* #swagger.security = [{ "bearerAuth": [] }] */

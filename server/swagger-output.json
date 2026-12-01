@@ -169,7 +169,7 @@
         }
       }
     },
-    "/applications": {
+    "/applications/create": {
       "post": {
         "tags": [
           "Applications"
@@ -214,7 +214,9 @@
             "bearerAuth": []
           }
         ]
-      },
+      }
+    },
+    "/applications": {
       "get": {
         "tags": [
           "Applications"

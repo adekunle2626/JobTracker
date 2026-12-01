@@ -12,23 +12,38 @@ export interface AuthContextType {
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(() => {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
+
+  const [accessToken, setAccessToken] = useState<string | null>(() =>
+    localStorage.getItem("accessToken"),
+  );
 
   const register = (user: User, accessToken: string) => {
     setUser(user);
     setAccessToken(accessToken);
+
+    localStorage.setItem("user", JSON.stringify(user));
+    localStorage.setItem("accessToken", accessToken);
   };
 
   const login = (user: User, accessToken: string) => {
     setUser(user);
     setAccessToken(accessToken);
+
+    localStorage.setItem("user", JSON.stringify(user));
+    localStorage.setItem("accessToken", accessToken);
   };
 
-  const logout = () => {
-    setUser(null);
-    setAccessToken(null);
-  };
+ const logout = () => {
+   setUser(null);
+   setAccessToken(null);
+
+   localStorage.removeItem("user");
+   localStorage.removeItem("accessToken");
+ };
 
   return (
     <AuthContext.Provider

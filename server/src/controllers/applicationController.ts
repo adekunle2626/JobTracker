@@ -50,6 +50,7 @@ export const getApplications = async (req: Request, res: Response) => {
   const filterStatus = req.query.status;
 
   const allowedStatus = ["applied", "assessment", "offered", "rejected"];
+  
   if (filterStatus && !allowedStatus.includes(filterStatus.toString())) {
     return res.status(400).json({
       message: "Invalid application status",

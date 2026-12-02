@@ -416,6 +416,10 @@
     "UserApplicationUpdate": {
       "type": "object",
       "properties": {
+        "location": {
+          "type": "string",
+          "example": "Lagos"
+        },
         "jobType": {
           "type": "string",
           "example": "Full-time"
@@ -437,10 +441,6 @@
     "AdminApplicationUpdate": {
       "type": "object",
       "properties": {
-        "location": {
-          "type": "string",
-          "example": "Lagos"
-        },
         "status": {
           "type": "string",
           "example": "applied"

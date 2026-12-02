@@ -137,8 +137,8 @@ export const updateApplication = async (req: Request, res: Response) => {
   // 2. Define which fields each role can update
   const allowedFields =
     user.role === "admin"
-      ? ["location", "status"]
-      : ["jobType", "company", "position", "description"];
+      ? ["status"]
+      : ["jobType","location", "company", "position", "description"];
 
   // these are the fields a user want to update
   const requestedFields = Object.keys(req.body);

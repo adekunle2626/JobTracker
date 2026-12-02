@@ -18,11 +18,7 @@ const DashboardPage = () => {
       if (!accessToken) return;
 
       try {
-        const response = await api.get("/dashboard", {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        });
+        const response = await api.get("/dashboard");
 
         setStatistics(response.data);
       } catch (error) {

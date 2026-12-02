@@ -31,6 +31,7 @@ const doc = {
 
   definitions: {
     UserApplicationUpdate: {
+      location: "Lagos",
       jobType: "Full-time",
       company: "Google",
       position: "Backend Developer",
@@ -38,7 +39,6 @@ const doc = {
     },
 
     AdminApplicationUpdate: {
-      location: "Lagos",
       status: "applied",
     },
   },

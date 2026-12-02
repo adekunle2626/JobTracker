@@ -6,6 +6,8 @@ import DashboardPage from "./pages/DashboardPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ApplicationsPage from "./pages/ApplicationsPage";
 import CreateApplicationPage from "./pages/CreateApplicationPage";
+import EditApplicationPage from "./pages/EditApplicationPage";
+import GetApplicationPage from "./pages/GetApplicationPage";
 
 function App() {
   return (
@@ -20,6 +22,8 @@ function App() {
           path="/applications/create"
           element={<CreateApplicationPage />}
         />
+        <Route path="/applications/:id/edit" element={<EditApplicationPage />} />
+        <Route path="/applications/:id" element={<GetApplicationPage />} />
       </Route>
     </Routes>
   );

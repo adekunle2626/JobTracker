@@ -4,14 +4,21 @@ import type { User } from "../types/auth";
 export interface AuthContextType {
   user: User | null;
   accessToken: string | null;
-  register: (user: User, accessToken: string) => void;
-  login: (user: User, accessToken: string) => void;
+  refreshToken: string | null;
+  updateAccessToken: (accessToken: string) => void;
+  register: (user: User, accessToken: string, refreshToken: string) => void;
+  login: (user: User, accessToken: string, refreshToken: string) => void;
   logout: () => void;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const updateAccessToken = (accessToken: string) => {
+    setAccessToken(accessToken);
+    localStorage.setItem("accessToken", accessToken);
+  };
+
   const [user, setUser] = useState<User | null>(() => {
     const storedUser = localStorage.getItem("user");
     return storedUser ? JSON.parse(storedUser) : null;
@@ -21,33 +28,51 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.getItem("accessToken"),
   );
 
-  const register = (user: User, accessToken: string) => {
+  const [refreshToken, setRefreshToken] = useState<string | null>(() =>
+    localStorage.getItem("refreshToken"),
+  );
+
+  const register = (user: User, accessToken: string, refreshToken: string) => {
     setUser(user);
     setAccessToken(accessToken);
+    setRefreshToken(refreshToken);
 
     localStorage.setItem("user", JSON.stringify(user));
     localStorage.setItem("accessToken", accessToken);
+    localStorage.setItem("refreshToken", refreshToken);
   };
 
-  const login = (user: User, accessToken: string) => {
+  const login = (user: User, accessToken: string, refreshToken: string) => {
     setUser(user);
     setAccessToken(accessToken);
+    setRefreshToken(refreshToken);
 
     localStorage.setItem("user", JSON.stringify(user));
     localStorage.setItem("accessToken", accessToken);
+    localStorage.setItem("refreshToken", refreshToken);
   };
 
- const logout = () => {
-   setUser(null);
-   setAccessToken(null);
+  const logout = () => {
+    setUser(null);
+    setAccessToken(null);
+    setRefreshToken(null);
 
-   localStorage.removeItem("user");
-   localStorage.removeItem("accessToken");
- };
+    localStorage.removeItem("user");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+  };
 
   return (
     <AuthContext.Provider
-      value={{ user, accessToken, login, logout, register }}
+      value={{
+        user,
+        accessToken,
+        refreshToken,
+        login,
+        logout,
+        register,
+        updateAccessToken,
+      }}
     >
       {children}
     </AuthContext.Provider>

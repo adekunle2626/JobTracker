@@ -24,7 +24,7 @@ const LoginPage = () => {
         password,
       });
 
-      login(response.data.user, response.data.accessToken);
+      login(response.data.user, response.data.accessToken, response.data.refreshToken);
 
       navigate("/dashboard");
     } catch (error) {

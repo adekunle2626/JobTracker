@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
-import { useAuth } from "../hooks/useAuth";
 
 const CreateApplicationPage = () => {
-  const { accessToken } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -36,11 +34,7 @@ const CreateApplicationPage = () => {
       setLoading(true);
       setError("");
 
-      await api.post("/applications/create", formData, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      await api.post("/applications/create", formData, {});
 
       navigate("/applications");
     } catch (err: any) {

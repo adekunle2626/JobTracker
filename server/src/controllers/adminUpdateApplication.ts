@@ -18,7 +18,7 @@ export const adminUpdateApplication = async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Application not found" });
   }
 
-  const allowedFields = ["location", "status"];
+  const allowedFields = ["status"];
 
   const requestedFields = Object.keys(req.body ?? {});
 

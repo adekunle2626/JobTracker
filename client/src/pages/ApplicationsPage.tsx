@@ -14,10 +14,9 @@ const ApplicationsPage = () => {
   const [applications, setApplications] = useState<ApplicationResponse[]>([]);
   const { accessToken } = useAuth();
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   useEffect(() => {
-
     const fetchApplications = async () => {
       if (!accessToken) {
         return;
@@ -25,8 +24,6 @@ const ApplicationsPage = () => {
 
       try {
         const response = await api.get("/applications", {
-          headers: { Authorization: `Bearer ${accessToken}` },
-
           params: { company: search || undefined, status: status || undefined },
         });
 
@@ -39,6 +36,20 @@ const ApplicationsPage = () => {
     };
     fetchApplications();
   }, [accessToken, search, status]);
+
+  const handleDelete = async (id: string) => {
+    try {
+      await api.delete(`/applications/${id}`);
+
+      setApplications((prev) =>
+        prev.filter((application) => application._id !== id),
+      );
+    } catch (error: any) {
+      console.error(
+        error.response?.data?.message || "Failed to delete application",
+      );
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-100 px-4 py-6 sm:px-6 lg:px-8">
@@ -54,7 +65,10 @@ const ApplicationsPage = () => {
             </p>
           </div>
 
-          <button onClick={() => navigate("/applications/create")} className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700">
+          <button
+            onClick={() => navigate("/applications/create")}
+            className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700"
+          >
             + Add Application
           </button>
         </div>
@@ -109,7 +123,8 @@ const ApplicationsPage = () => {
           applications.map((application) => (
             <div
               key={application._id}
-              className="rounded-xl bg-white p-5 shadow-sm mt-8 mb-8"
+              onClick={() => navigate(`/applications/${application._id}`)}
+              className="rounded-xl bg-white p-5 shadow-sm mt-8 mb-8 cursor-pointer"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -134,11 +149,20 @@ const ApplicationsPage = () => {
                   </span>
 
                   <div className="flex gap-3">
-                    <button className="text-sm bg-blue-600 rounded-xl px-5 py-2.5 font-medium text-white hover:bg-blue-800">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation(); // prevent the click from triggering the parent div's onClick handler.
+                        navigate(`/applications/${application._id}/edit`);
+                      }}
+                      className="text-sm bg-blue-600 rounded-xl px-5 py-2.5 font-medium text-white hover:bg-blue-800"
+                    >
                       Edit
                     </button>
 
-                    <button className="text-sm rounded-xl px-5 py-2.5 font-medium text-white bg-red-600 hover:bg-red-800">
+                    <button
+                      onClick={() => handleDelete(application._id)}
+                      className="text-sm rounded-xl px-5 py-2.5 font-medium text-white bg-red-600 hover:bg-red-800"
+                    >
                       Delete
                     </button>
                   </div>

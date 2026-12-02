@@ -25,7 +25,11 @@ const RegisterPage = () => {
         password,
       });
 
-      register(response.data.user, response.data.accessToken);
+      register(
+        response.data.user,
+        response.data.accessToken,
+        response.data.refreshToken,
+      );
 
       navigate("/dashboard");
     } catch (error) {

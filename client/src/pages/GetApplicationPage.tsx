@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import api from "../services/api";
 
 interface Application {
@@ -55,13 +55,10 @@ const GetApplicationPage = () => {
   }
 
   return (
-    <div className="max-w-3xl mx-auto p-6">
-      <button
-        onClick={() => navigate("/applications")}
-        className="text-blue-600 hover:underline mb-6"
-      >
+    <div className="max-w-3xl mx-auto p-6 flex flex-col gap-8">
+      <Link to="/applications" className="text-blue-600 hover:underline">
         ← Back to Applications
-      </button>
+      </Link>
 
       <div className="bg-white rounded-2xl shadow-sm border p-8">
         <div className="flex justify-between items-start mb-6">
@@ -121,6 +118,13 @@ const GetApplicationPage = () => {
           </button>
         </div>
       </div>
+
+      <button
+        onClick={() => navigate("/dashboard")}
+        className="text-sm font-semibold text-blue-600 hover:text-blue-800"
+      >
+        Go to Dashboard
+      </button>
     </div>
   );
 };

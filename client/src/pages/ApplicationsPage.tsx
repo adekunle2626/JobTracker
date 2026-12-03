@@ -3,7 +3,7 @@ import type { ApplicationResponse } from "../types/application";
 import api from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import EmptyState from "../components/EmptyState";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
 const ApplicationsPage = () => {
@@ -173,6 +173,13 @@ const ApplicationsPage = () => {
           ))
         )}
       </div>
+
+      <Link
+        to="/dashboard"
+        className="text-sm font-semibold text-blue-600 hover:text-blue-800"
+      >
+        Go to Dashboard
+      </Link>
     </div>
   );
 };

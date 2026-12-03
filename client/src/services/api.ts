@@ -5,7 +5,7 @@ interface RetryConfig extends InternalAxiosRequestConfig {
 }
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: "http://localhost:5000/api",
 });
 
 // Attach access token to every request(axios request interceptor)

@@ -117,7 +117,7 @@ const RegisterPage = () => {
           Create Account
         </button>
 
-        <Link to="/login">
+        <Link to="/">
           <p className="mt-5 text-center text-sm text-gray-600">
             Already have an account?
           </p>

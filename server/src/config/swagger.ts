@@ -5,8 +5,12 @@ const doc = {
     title: "Job Tracker API",
     description: "API documentation for Job Tracker",
   },
-  host: "localhost:5000",
-  schemes: ["http"],
+
+  // to make swagger work both locally and in production
+  host: process.env.RENDER_EXTERNAL_HOSTNAME || "localhost:5000",
+
+  schemes: process.env.RENDER_EXTERNAL_HOSTNAME ? ["https"] : ["http"],
+
   basePath: "/api",
 
   tags: [

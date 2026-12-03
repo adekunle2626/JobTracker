@@ -12,8 +12,8 @@ import GetApplicationPage from "./pages/GetApplicationPage";
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<RegisterPage />} />
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/" element={<LoginPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />

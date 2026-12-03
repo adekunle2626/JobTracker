@@ -13,6 +13,7 @@ const EditApplicationPage = () => {
   const [formData, setFormData] = useState({
     company: "",
     position: "",
+    resume: null as File | null,
     jobType: "",
     location: "",
     description: "",
@@ -22,16 +23,21 @@ const EditApplicationPage = () => {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState("");
+  const [application, setApplication] = useState<{
+    resume?: { url?: string; originalName: string } | null;
+  } | null>(null);
 
   useEffect(() => {
     const fetchApplication = async () => {
       try {
         const response = await api.get(`/applications/${id}`);
         const application = response.data.application;
+        setApplication(application);
 
         setFormData({
           company: application.company || "",
           position: application.position || "",
+          resume: null,
           jobType: application.jobType || "",
           location: application.location || "",
           description: application.description || "",
@@ -70,13 +76,19 @@ const EditApplicationPage = () => {
           status: formData.status,
         });
       } else {
-        await api.patch(`/applications/${id}`, {
-          company: formData.company,
-          position: formData.position,
-          jobType: formData.jobType,
-          location: formData.location,
-          description: formData.description,
-        });
+        const data = new FormData();
+
+        data.append("company", formData.company);
+        data.append("position", formData.position);
+        data.append("jobType", formData.jobType);
+        data.append("location", formData.location);
+        data.append("description", formData.description);
+
+        if (formData.resume) {
+          data.append("resume", formData.resume);
+        }
+
+        await api.patch(`/applications/${id}`, data);
       }
 
       navigate("/applications");
@@ -142,6 +154,57 @@ const EditApplicationPage = () => {
               />
             </div>
 
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Resume
+              </label>
+
+              {/* Current Resume */}
+              {application?.resume?.url && (
+                <div className="mb-4">
+                  <p className="text-sm text-gray-600 mb-2">
+                    Current Resume: {application.resume.originalName}
+                  </p>
+
+                  {application.resume.originalName
+                    .toLowerCase()
+                    .endsWith(".pdf") ? (
+                    <iframe
+                      src={application.resume.url}
+                      width="100%"
+                      height="400px"
+                      title="Current Resume"
+                      className="rounded-lg border border-gray-200"
+                    />
+                  ) : null}
+                </div>
+              )}
+
+              {/* Replace Resume */}
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                {application?.resume?.url ? "Replace Resume" : "Upload Resume"}
+              </label>
+
+              <input
+                type="file"
+                name="resume"
+                accept=".pdf,.doc,.docx"
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    resume: e.target.files?.[0] || null,
+                  })
+                }
+                className="w-full border border-gray-300 rounded-lg px-4 py-3"
+              />
+
+              {formData.resume && (
+                <p className="text-sm text-gray-500 mt-2">
+                  Selected file: {formData.resume.name}
+                </p>
+              )}
+            </div>
+            
             <div>
               <label className="block font-medium mb-2">Job Type</label>
               <select

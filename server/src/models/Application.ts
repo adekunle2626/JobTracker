@@ -4,6 +4,7 @@ export interface IApplication extends Document {
   company: string;
   location: string;
   position: string;
+  resume?: { url: string; publicId: string; originalName: string };
   description: string;
   status: string;
   user: Types.ObjectId;
@@ -16,7 +17,19 @@ const applicationSchema = new Schema<IApplication>(
     company: { type: String, required: true, trim: true },
     location: { type: String, trim: true },
     position: { type: String, required: true, trim: true },
+    resume: {
+      url: {
+        type: String,
+      },
+      publicId: {
+        type: String,
+      },
+      originalName: {
+        type: String,
+      },
+    },
     description: { type: String, default: "" },
+
     status: {
       type: String,
       enum: ["applied", "assessment", "offered", "rejected"],

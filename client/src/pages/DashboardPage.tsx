@@ -121,7 +121,7 @@ const DashboardPage = () => {
           </div>
 
           <button
-            onClick={() => navigate("/applications")}
+            onClick={() => navigate("/applications/create")}
             className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
           >
             + Add Application

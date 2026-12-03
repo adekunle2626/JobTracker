@@ -28,8 +28,8 @@ const ApplicationsPage = () => {
         });
 
         setApplications(response.data.applications);
-        console.log("Requested status:", status);
-        console.log("API response:", response.data.applications);
+        // console.log("Requested status:", status);
+        // console.log("API response:", response.data.applications);
       } catch (error) {
         console.error(error instanceof Error ? error.message : error);
       }
@@ -44,6 +44,7 @@ const ApplicationsPage = () => {
       setApplications((prev) =>
         prev.filter((application) => application._id !== id),
       );
+      navigate("/applications");
     } catch (error: any) {
       console.error(
         error.response?.data?.message || "Failed to delete application",

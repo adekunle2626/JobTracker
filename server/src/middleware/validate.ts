@@ -3,6 +3,7 @@ import { ZodSchema } from "zod";
 
 const validate = (schema: ZodSchema) => {
   return (req: Request, res: Response, next: NextFunction) => {
+    console.log("Request body:", req.body);
     const result = schema.safeParse(req.body);
 
     if (!result.success) {

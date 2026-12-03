@@ -10,6 +10,7 @@ import { adminUpdateApplication } from "../controllers/adminUpdateApplication";
 import { requireAuth } from "../middleware/auth";
 import { requireAdmin } from "../middleware/admin";
 import validate from "../middleware/validate";
+import upload from "../middleware/upload";
 import { createApplicationSchema } from "../validators/applicationValidator";
 import { updateApplicationSchema } from "../validators/applicationValidator";
 import { adminUpdateApplicationSchema } from "../validators/applicationValidator";
@@ -20,9 +21,12 @@ router.use(requireAuth);
 
 router.post(
   "/applications/create",
+  /*
+    #swagger.tags = ['Applications']
+    #swagger.security = [{ "bearerAuth": [] }]
+  */
+  upload.single("resume"),
   validate(createApplicationSchema),
-  /* #swagger.tags = ['Applications'] */
-  /* #swagger.security = [{ "bearerAuth": [] }] */
   createApplication,
 );
 
@@ -42,15 +46,12 @@ router.get(
 
 router.patch(
   "/applications/:id",
-  validate(updateApplicationSchema),
-  /* #swagger.tags = ['Applications'] */
-  /* #swagger.security = [{ "bearerAuth": [] }] */
   /*
-    #swagger.parameters['body'] = {
-      in: 'body',
-      schema: { $ref: '#/definitions/UserApplicationUpdate' }
-    }
+    #swagger.tags = ['Applications']
+    #swagger.security = [{ "bearerAuth": [] }]
   */
+  upload.single("resume"),
+  validate(updateApplicationSchema),
   updateApplication,
 );
 

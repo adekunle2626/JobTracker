@@ -8,6 +8,7 @@ const CreateApplicationPage = () => {
   const [formData, setFormData] = useState({
     company: "",
     position: "",
+    resume: null as File | null,
     jobType: "",
     location: "",
     description: "",
@@ -34,7 +35,19 @@ const CreateApplicationPage = () => {
       setLoading(true);
       setError("");
 
-      await api.post("/applications/create", formData, {});
+      const data = new FormData();
+
+      data.append("company", formData.company);
+      data.append("position", formData.position);
+      data.append("jobType", formData.jobType);
+      data.append("location", formData.location);
+      data.append("description", formData.description);
+
+      if (formData.resume) {
+        data.append("resume", formData.resume);
+      }
+
+      await api.post("/applications/create", data);
 
       navigate("/applications");
     } catch (err: any) {
@@ -91,6 +104,30 @@ const CreateApplicationPage = () => {
             required
             className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
           />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Resume
+          </label>
+
+          <input
+            type="file"
+            name="resume"
+            accept=".pdf,.doc,.docx"
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                resume: e.target.files?.[0] || null,
+              })
+            }
+          />
+
+          {formData.resume && (
+            <p className="text-sm text-gray-500 mt-2">
+              Selected file: {formData.resume.name}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

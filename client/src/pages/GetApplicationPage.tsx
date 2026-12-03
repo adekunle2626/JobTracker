@@ -89,6 +89,13 @@ const GetApplicationPage = () => {
           </div>
 
           <div>
+            <p className="text-sm text-gray-500">Position</p>
+            <p className="font-medium">
+              {application.position || "Not specified"}
+            </p>
+          </div>
+
+          <div>
             <p className="text-sm text-gray-500">Date Applied</p>
             <p className="font-medium">
               {new Date(application.createdAt).toLocaleDateString()}
@@ -105,7 +112,9 @@ const GetApplicationPage = () => {
 
         <div className="mt-8 flex gap-3">
           <button
-            onClick={() => navigate({pathname:`/applications/${application._id}/edit`})}
+            onClick={() =>
+              navigate({ pathname: `/applications/${application._id}/edit` })
+            }
             className="bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700"
           >
             Edit Application

@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import Application from "../models/Application";
 import mongoose from "mongoose";
+import uploadToCloudinary from "../utils/uploadToCloudinary";
+import cloudinary from "../config/cloudinary";
 
 // create an application
 export const createApplication = async (req: Request, res: Response) => {
@@ -24,6 +26,21 @@ export const createApplication = async (req: Request, res: Response) => {
     });
   }
 
+  let resume;
+
+  if (req.file) {
+    const result = await uploadToCloudinary(
+      req.file.buffer,
+      req.file.originalname,
+    );
+
+    resume = {
+      url: result.url,
+      publicId: result.public_id,
+      originalName: req.file.originalname,
+    };
+  }
+
   const user = req.user!;
 
   const application = await Application.create({
@@ -33,6 +50,7 @@ export const createApplication = async (req: Request, res: Response) => {
     position,
     description,
     user: user._id,
+    ...(resume && { resume }),
   });
 
   return res.status(201).json({
@@ -50,7 +68,7 @@ export const getApplications = async (req: Request, res: Response) => {
   const filterStatus = req.query.status;
 
   const allowedStatus = ["applied", "assessment", "offered", "rejected"];
-  
+
   if (filterStatus && !allowedStatus.includes(filterStatus.toString())) {
     return res.status(400).json({
       message: "Invalid application status",
@@ -138,7 +156,7 @@ export const updateApplication = async (req: Request, res: Response) => {
   const allowedFields =
     user.role === "admin"
       ? ["status"]
-      : ["jobType","location", "company", "position", "description"];
+      : ["jobType", "location", "company", "position", "description", "resume"];
 
   // these are the fields a user want to update
   const requestedFields = Object.keys(req.body);
@@ -164,6 +182,28 @@ export const updateApplication = async (req: Request, res: Response) => {
   // Apply permitted updates
   for (const field of requestedFields) {
     application.set(field, req.body[field]);
+  }
+
+  // to update resume: delete old resume and then upload a new one
+  if (req.file) {
+    // Delete old resume from Cloudinary
+    if (application.resume?.publicId) {
+      await cloudinary.uploader.destroy(application.resume.publicId, {
+        resource_type: "raw",
+      });
+    }
+
+    // Upload new resume
+    const result = await uploadToCloudinary(
+      req.file.buffer,
+      req.file.originalname,
+    );
+
+    application.resume = {
+      url: result.secure_url,
+      publicId: result.public_id,
+      originalName: req.file.originalname,
+    };
   }
 
   // Save changes
@@ -198,6 +238,15 @@ export const deleteApplication = async (req: Request, res: Response) => {
       success: false,
       message: "Application not found",
     });
+  }
+
+  // to also delete resume along with application
+  if (req.file) {
+    if (application.resume?.publicId) {
+      await cloudinary.uploader.destroy(application.resume.publicId, {
+        resource_type: "raw",
+      });
+    }
   }
 
   // delete it
